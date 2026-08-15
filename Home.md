@@ -811,6 +811,177 @@ Each item in the list includes:
 
 ---
 
+## Aniki Keyboard Developer API
+
+Aniki Helper exposes its controller-friendly **Aniki On-Screen Keyboard** to other Playnite plugins.
+
+This API is intended for plugin developers who need text input inside custom Fullscreen dialogs without having to implement their own controller-compatible virtual keyboard.
+
+### Requirements
+
+- Aniki Helper with **Keyboard API v1** or newer must be installed.
+- The integration is optional: your plugin can continue working normally when Aniki Helper is not installed.
+- You do **not** need to reference `AnikiHelper.dll`.
+
+### Developer Kit
+
+The recommended way to integrate the keyboard is to copy the provided:
+
+`AnikiKeyboardClient.cs`
+
+directly into your plugin project.
+
+You may change its namespace to match your project.
+
+The client automatically detects Aniki Helper at runtime through Playnite and communicates with the public keyboard API without creating a hard dependency on Aniki Helper.
+
+### Aniki Helper Plugin ID
+
+The Playnite plugin instance GUID used by the developer client is:
+
+```text
+96a983a3-3f13-4dce-a474-4052b718bb52
+```
+
+> Note: this is the C# `Plugin.Id` GUID.  
+> The extension manifest ID remains:
+>
+> `AnikiHelper_96a983a3-3f13-4dce-a474-4052b718bb52`
+
+### API Version
+
+Current API version:
+
+```text
+1
+```
+
+Aniki Helper exposes:
+
+```csharp
+int AnikiKeyboardApiVersion { get; }
+
+bool OpenAnikiKeyboard(
+    string initialText,
+    Action<string, bool> onSubmit,
+    Action onCancel);
+```
+
+### Minimal Integration Example
+
+```csharp
+var opened = AnikiKeyboardClient.TryOpen(
+    PlayniteApi,
+    SearchText,
+    (text, pressEnter) =>
+    {
+        SearchText = text;
+
+        if (pressEnter)
+        {
+            RunSearch();
+        }
+    },
+    () =>
+    {
+        // User cancelled the keyboard.
+    });
+
+if (!opened)
+{
+    // Optional fallback behavior.
+}
+```
+
+### Parameters
+
+#### `initialText`
+
+The text displayed when Aniki Keyboard opens.
+
+This can be an empty string:
+
+```csharp
+""
+```
+
+or an existing value:
+
+```csharp
+SearchText
+```
+
+#### `onSubmit`
+
+Called when the user validates the keyboard.
+
+It returns:
+
+```csharp
+(string text, bool pressEnter)
+```
+
+| Value | Description |
+|-------|-------------|
+| `text` | Complete text entered by the user. |
+| `pressEnter` | `True` when the Submit + Enter action was used. |
+
+No keyboard input is injected into the calling application's `TextBox`.
+
+The final string is returned directly to your plugin.
+
+#### `onCancel`
+
+Called when the user closes or cancels Aniki Keyboard.
+
+The original value can simply be kept unchanged.
+
+### Return Value
+
+`TryOpen(...)` returns `True` when Aniki Helper accepted the keyboard request.
+
+It returns `False` when:
+
+- Aniki Helper is not installed.
+- The installed version does not provide Keyboard API v1.
+- another Aniki Keyboard developer session is already active.
+- another Aniki overlay / keyboard transition currently owns the keyboard.
+- the Playnite WPF UI is not available.
+
+When the request is rejected, the Submit and Cancel callbacks are not executed.
+
+### Fullscreen Focus Handling
+
+When Aniki Keyboard is opened from another plugin's WPF dialog, Aniki Helper remembers the calling window and the currently focused control.
+
+After **Submit** or **Cancel**, focus is automatically returned to the calling plugin whenever that window is still available.
+
+This makes the API suitable for controller-driven Fullscreen dialogs such as:
+
+- Search fields
+- Rename dialogs
+- Playlist names
+- URLs
+- Filters
+- Custom metadata
+- Any other text entry UI
+
+### Important
+
+Aniki Keyboard should be treated as an **optional integration**.
+
+Your plugin should always handle the case where:
+
+```csharp
+AnikiKeyboardClient.TryOpen(...)
+```
+
+returns `false`.
+
+This ensures your plugin does not require Aniki Helper in order to function.
+
+---
+
 ## Recommended Plugins
 
 - [ThemeOptions](https://github.com/ashpynov/ThemeOptions)

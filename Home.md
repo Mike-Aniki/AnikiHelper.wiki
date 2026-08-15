@@ -809,6 +809,8 @@ Each item in the list includes:
 
 `UsedTenthsInt` is ideal for progress bars where you want a fixed number of steps.
 
+---
+
 ## Aniki Keyboard Developer API
 
 Aniki Helper exposes its controller-friendly **Aniki On-Screen Keyboard** to other Playnite plugins.
@@ -825,11 +827,13 @@ This API is intended for plugin developers who need text input inside custom Ful
 
 The integration helper is included directly in the Aniki Helper repository:
 
-```text
-Developer Resources/AnikiKeyboardClient.cs
-```
+**Repository location:**  
+`Developer Resources/AnikiKeyboardClient.cs`
 
-Plugin developers only need to copy `AnikiKeyboardClient.cs` into their own plugin project.
+**Direct GitHub link:**  
+[AnikiKeyboardClient.cs](https://github.com/Mike-Aniki/AnikiHelper/blob/main/Developer%20Resources/AnikiKeyboardClient.cs)
+
+Plugin developers only need to download or copy `AnikiKeyboardClient.cs` into their own plugin project.
 
 For example:
 
@@ -989,6 +993,7 @@ AnikiKeyboardClient.TryOpen(...)
 returns `false`.
 
 This ensures your plugin does not require Aniki Helper in order to function.
+
 
 ---
 ## Recommended Plugins
